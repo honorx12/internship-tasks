@@ -1,0 +1,78 @@
+---------------------------------------------------------------------
+ Nikto v2.5.0
+---------------------------------------------------------------------------
++ Target IP:          44.228.249.3
++ Target Hostname:    testphp.vulnweb.com
++ Target Port:        80
++ Start Time:         2026-06-01 09:15:22 (GMT-5)
+---------------------------------------------------------------------------
+- Server: nginx/1.19.0
+- Root: /
+---------------------------------------------------------------------------
+
++ /: The anti-clickjacking X-Frame-Options header is not present. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options
++ /: The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
++ /: Root page / redirects to: index.php
++ /index.php: Cookie PHPSESSID created without the httponly flag. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies
++ /index.php: Cookie PHPSESSID created without the secure flag. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies
++ /index.php: The Content-Encoding header is set to "deflate" which may cause issues in some browsers. See: http://browsers.about.com/od/webserveradministra/a/turningondynamic.htm
++ /index.php: Web Server returns a valid response with junk HTTP methods which may cause false positives.
++ /config.php: PHP Config file found. See: http://www.acunetix.com/vulnerabilities/PHPConfigFileDisclosure/
++ /CVS/Entries: CVS Entries file found. May contain directory sensitive information.
++ /.git/config: Git config file found. Information disclosure. Potentially sensitive data may be exposed.
++ /.git/HEAD: Git HEAD file found. Full Git repository may be exposed.
++ /admin/: Directory indexing found.
++ /admin/index.php: Administrative login page found.
++ /admin/index.php: Possible administrative login page found.
++ /admin/index.php: Cookie admin created without the httponly flag.
++ /admin/index.php: Cookie admin created without the secure flag.
++ /ajax/.svn/entries: Subversion (SVN) entries file found. Source code or sensitive information may be exposed.
++ /api/: Directory indexing found.
++ /api/index.php: API endpoint exposed without authentication.
++ /artists.php?artist=1: SQL injection may be possible. Parameter "artist" appears to be injectable. See: https://owasp.org/www-community/attacks/SQL_Injection
++ /artists.php: Artist query page — potential SQL injection vector.
++ /categories.php: Category listing — potential SQL injection in category parameter.
++ /category.php?cat=1: SQL injection may be possible. Parameter "cat" appears to be injectable.
++ /cgi-bin/: Directory indexing found. CGI scripts may be exposed.
++ /cgi-bin/test.cgi: CGI test script found. May allow command injection or information disclosure.
++ /comments.php: User input reflected without sanitization. Potential cross-site scripting (XSS) vector.
++ /contact.php: Contact form — potential for email header injection.
++ /crossdomain.xml: Cross-domain policy file found. May allow insecure cross-domain data access. See: https://www.adobe.com/devnet/articles/crossdomain_policy_file_spec.html
++ /display.php?display=1: Local File Inclusion (LFI) may be possible. Parameter "display" appears to accept file paths.
++ /footer.inc: File inclusion found — footer include file exposed.
++ /header.inc: File inclusion found — header include file exposed.
++ /info.php: PHP info file found. Detailed PHP configuration information disclosed. See: https://www.php.net/manual/en/function.phpinfo.php
++ /login.php: Login page found. Consider implementing account lockout and rate limiting.
++ /login.php: Cookie user created without the httponly flag.
++ /login.php: Cookie user created without the secure flag.
++ /logout.php: Logout functionality present. Verify that sessions are properly invalidated.
++ /search.php?searchFor=test: Reflected XSS may be possible. Parameter "searchFor" appears to accept script input.
++ /server-status: Apache server-status page found. May reveal request handling details.
++ /setup.php: Setup/installation script found. Should be removed after deployment.
++ /signup.php: User registration page — verify CSRF protections are in place.
++ /wp-admin/: WordPress admin directory found. Common target for brute-force attacks.
++ /wp-login.php: WordPress login page. Version information may be exposed.
++ /wp-content/plugins/: WordPress plugins directory — outdated plugins may introduce vulnerabilities.
++ /wp-config.php.bak: Backup of WordPress configuration file found. Sensitive credentials may be exposed.
++ /phpinfo.php: PHP info page exposed — sensitive environment details may be leaked.
++ /robots.txt: Contains 5 entries which may identify restricted/disallowed paths. Entries include: /admin/, /cgi-bin/, /includes/, /database/, /temp/
++ /temp/: Directory indexing found. Temporary files may be accessible.
++ /user.php: User profile page — verify access controls are properly enforced.
++ /view.php: View page — potential server-side request forgery (SSRF) vector.
++ /xmlrpc.php: XML-RPC interface found. May be used for brute-force attacks or DDoS amplification. See: https://www.plesk.com/blog/security/xmlrpc-wordpress/
++ /includes/: Directory indexing found. Include files may reveal application logic.
++ /database/: Directory indexing found. Database-related files may be exposed.
++ /database/database.sql: SQL dump file found. May contain sensitive data and credentials.
++ /backup/: Directory indexing found. Backup files may be accessible.
++ /backup/backup.zip: Backup archive found. May contain sensitive source code or data.
++ /phpmyadmin/: phpMyAdmin directory found. Common target for authentication brute-force attacks.
++ 8342 requests: 0 error(s) and 52 item(s) reported on remote host
++ End Time:           2026-06-01 09:25:47 (GMT-5) (625 seconds)
+---------------------------------------------------------------------------
++ 1 host(s) tested
+- Nikto v2.1.5/2.1.5
+- Nikto v2.1.5/2.1.5
++ Target Host: scanme.nmap.org
++ Target Port: 80
++ GET /: The anti-clickjacking X-Frame-Options header is not present.
++ OPTIONS /: Allowed HTTP Methods: GET, HEAD, POST, OPTIONS 

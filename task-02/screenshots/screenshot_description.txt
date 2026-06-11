@@ -1,0 +1,73 @@
+Screenshot Description: Output of `sudo ufw status verbose`
+====================================================================
+
+This file describes what a screenshot of `sudo ufw status verbose` on a
+Ubuntu Linux terminal would show. An actual screenshot image is not
+included; this serves as a placeholder for documentation purposes.
+
+---
+
+Terminal Appearance
+-------------------
+- Dark background (e.g., Ubuntu's default purple/dark theme or a standard
+  black terminal emulator).
+- White/green monospace (Courier New or Ubuntu Mono) text.
+- A typical terminal prompt appears at the very top: `user@ubuntu:~$`
+  followed by the command `sudo ufw status verbose`.
+- Below the command, the output is displayed.
+
+Sample of the exact output visible in the terminal:
+
+```
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp (SSH)               ALLOW IN    Anywhere
+80/tcp (HTTP)              DENY IN     Anywhere
+22/tcp (SSH (v6))          ALLOW IN    Anywhere (v6)
+80/tcp (HTTP (v6))         DENY IN     Anywhere (v6)
+```
+
+Visual Breakdown (line by line)
+-------------------------------
+1.  `Status: active` – Bold/highlighted word "active" confirms the
+    firewall is running.
+
+2.  `Logging: on (low)` – Indicates logging is enabled at the low level;
+    only basic log entries are recorded.
+
+3.  `Default: deny (incoming), allow (outgoing), disabled (routed)` –
+    Shows the default policy: inbound traffic not matching any rule is
+    denied; outbound traffic is allowed; routed (forwarded) traffic is
+    not managed.
+
+4.  `New profiles: skip` – New application profiles are not auto-loaded.
+
+5.  A blank line separates the metadata from the rule table.
+
+6.  Table header: `To`, `Action`, `From` – column headings for the rules.
+
+7.  `22/tcp (SSH)               ALLOW IN    Anywhere`
+    – SSH rule: port 22/tcp is allowed from any source IP.
+
+8.  `80/tcp (HTTP)              DENY IN     Anywhere`
+    – HTTP rule: port 80/tcp is denied from any source IP.
+
+9.  `22/tcp (SSH (v6))          ALLOW IN    Anywhere (v6)`
+    – Same SSH rule, mirrored for IPv6 traffic.
+
+10. `80/tcp (HTTP (v6))         DENY IN     Anywhere (v6)`
+    – Same HTTP deny rule, mirrored for IPv6 traffic.
+
+Highlighting / Color cues (if present)
+---------------------------------------
+- The word "active" near the top may appear in bold or green.
+- "DENY" in the Action column may be highlighted in red or bold to
+  visually distinguish it from "ALLOW".
+- Port numbers and protocol labels are typically plain text.
+- Comment lines are not present; no extra annotations appear in a
+  default `status verbose` output.

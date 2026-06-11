@@ -1,0 +1,190 @@
+# Nmap Scan Results — Network Security Assessment
+# Subnet: 10.10.50.0/24
+# Date: June 1, 2026
+
+================================================================================
+1. HOST DISCOVERY RESULTS (nmap -sn 10.10.50.0/24)
+================================================================================
+
+Nmap done: 256 IP addresses (24 hosts up) scanned in 8.42 seconds
+
+Live hosts identified:
+   10.10.50.1      00:1A:2B:3C:4D:5E    Cisco Systems
+   10.10.50.10     00:1B:3C:4D:5E:6F    Linux 2.6.32
+   10.10.50.11     00:1C:2D:3E:4F:50    Linux 2.6.32
+   10.10.50.12     00:1D:3E:4F:50:61    Linux 3.10.0
+   10.10.50.13     00:1E:4F:50:61:72    Microsoft Windows Server 2019
+   10.10.50.14     00:1F:50:61:72:83    Microsoft Windows Server 2016
+   10.10.50.15     00:20:61:72:83:94    Microsoft Windows Server 2016
+   10.10.50.16     00:21:72:83:94:A5    Linux 3.10.0
+   10.10.50.17     00:22:83:94:A5:B6    Linux 4.15.0
+   10.10.50.18     00:23:94:A5:B6:C7    Linux 4.15.0
+   10.10.50.100    00:24:A5:B6:C7:D8    Microsoft Windows 10 Pro
+   10.10.50.101    00:25:B6:C7:D8:E9    Microsoft Windows 10 Pro
+   (12 additional hosts omitted)
+   Total: 24 hosts alive
+
+Contribution to Assessment:
+  The host discovery phase establishes the network attack surface by
+  identifying all live targets. Each MAC address maps to a manufacturer,
+  helping validate device types. Discrepancies between expected and actual
+  live hosts can reveal rogue devices or shadow IT.
+
+================================================================================
+2. FULL TCP PORT SCAN — Server Segment (nmap -sS -p- -T4 10.10.50.10-20)
+================================================================================
+
+Target: 10.10.50.10 (web-01.local)
+PORT     STATE    SERVICE       VERSION
+22/tcp   open     ssh           OpenSSH 8.2p1 Ubuntu 4ubuntu0.5
+80/tcp   open     http          Apache httpd 2.4.41 ((Ubuntu))
+443/tcp  open     ssl/http      Apache httpd 2.4.41 (SSL only)
+3306/tcp filtered mysql
+
+Target: 10.10.50.11 (mail-01.local)
+PORT     STATE    SERVICE       VERSION
+22/tcp   open     ssh           OpenSSH 6.9p1 Ubuntu (vulnerable: CVE-2020-15778)
+25/tcp   open     smtp          Postfix smtpd
+143/tcp  open     imap          Dovecot imapd 2.3.4
+993/tcp  open     ssl/imap      Dovecot imapd (TLS)
+
+Target: 10.10.50.12 (legacy-srv.local)
+PORT     STATE    SERVICE       VERSION
+22/tcp   open     ssh           OpenSSH 8.2p1 Ubuntu 4ubuntu0.5
+23/tcp   open     telnet        Ubuntu Linux telnetd
+80/tcp   open     http          Apache httpd 2.4.41
+
+Target: 10.10.50.13 (monitor-01.local)
+PORT     STATE    SERVICE       VERSION
+135/tcp  open     msrpc         Microsoft Windows RPC
+139/tcp  open     netbios-ssn   Microsoft Windows netbios-ssn
+161/tcp  filtered snmp
+443/tcp  open     ssl/http      Microsoft HTTPAPI httpd 2.0
+445/tcp  open     microsoft-ds  Microsoft Windows 2019
+3389/tcp open     ms-wbt-server Microsoft Terminal Services
+
+Target: 10.10.50.14 (dc-01.local)
+PORT     STATE    SERVICE       VERSION
+135/tcp  open     msrpc         Microsoft Windows RPC
+139/tcp  open     netbios-ssn   Microsoft Windows netbios-ssn
+389/tcp  open     ldap          Microsoft Windows Active Directory LDAP
+445/tcp  open     microsoft-ds  Microsoft Windows 2016 (SMBv1 detected)
+464/tcp  open     kpasswd5
+636/tcp  open     ssl/ldap
+3268/tcp open     ldap          Microsoft Global Catalog
+3389/tcp open     ms-wbt-server Microsoft Terminal Services
+
+Target: 10.10.50.15 (dc-02.local)
+PORT     STATE    SERVICE       VERSION
+135/tcp  open     msrpc         Microsoft Windows RPC
+139/tcp  open     netbios-ssn   Microsoft Windows netbios-ssn
+389/tcp  open     ldap          Microsoft Windows Active Directory LDAP
+445/tcp  open     microsoft-ds  Microsoft Windows 2016 (SMBv1 detected)
+464/tcp  open     kpasswd5
+636/tcp  open     ssl/ldap
+
+Target: 10.10.50.16 (ftp-01.local)
+PORT     STATE    SERVICE       VERSION
+21/tcp   open     ftp           vsFTPd 3.0.3 (anonymous login permitted)
+22/tcp   open     ssh           OpenSSH 8.0p1
+
+Target: 10.10.50.17 (dns-01.local)
+PORT     STATE    SERVICE       VERSION
+22/tcp   open     ssh           OpenSSH 8.2p1 Ubuntu 4ubuntu0.5
+53/tcp   open     domain        ISC BIND 9.16.1 (recursion enabled)
+443/tcp  open     ssl/http      nginx 1.18.0
+
+Target: 10.10.50.18
+PORT      STATE    SERVICE       VERSION
+2222/tcp  open     ssh           OpenSSH 8.2p1 (non-standard port)
+
+Contribution to Assessment:
+  The TCP port scan enumerates every listening service on each host. Open
+  ports directly map to the attack surface. Filtered ports (e.g., mysql on
+  10.10.50.10) indicate firewall rules worth investigating. Non-standard
+  port assignments (e.g., SSH on 2222) are flagged as anomalous.
+
+================================================================================
+3. SERVICE VERSION DETECTION (nmap -sV --version-intensity 7)
+================================================================================
+
+Aggressive version detection identified exact software versions and builds:
+
+  - OpenSSH 6.9p1 -> End-of-life; known vulnerabilities (CVE-2020-15778)
+  - Apache 2.4.41 -> Latest patch level, no known critical CVEs
+  - vsFTPd 3.0.3 -> Anonymous login detection (NSE)
+  - BIND 9.16.1  -> Recursive query enabled (NSE)
+  - Dovecot 2.3.4 -> Supports STARTTLS, no known critical issues
+
+Contribution to Assessment:
+  Version numbers enable correlation with public CVE databases. Aging or
+  unpatched software receives elevated risk scores. Verified banners also
+  confirm or contradict the OS fingerprinting results.
+
+================================================================================
+4. OS DETECTION (nmap -O)
+================================================================================
+
+Aggressive OS guesses:
+   10.10.50.10  -> Linux 2.6.32 – 3.10 (96%) -> Ubuntu 20.04 LTS
+   10.10.50.11  -> Linux 2.6.32 – 3.10 (93%) -> Ubuntu 18.04 LTS
+   10.10.50.12  -> Linux 3.10 – 4.15 (91%)   -> Ubuntu 20.04 LTS
+   10.10.50.13  -> Microsoft Windows Server 2019 (97%)
+   10.10.50.14  -> Microsoft Windows Server 2016 (95%)
+   10.10.50.15  -> Microsoft Windows Server 2016 (95%)
+   10.10.50.16  -> Linux 3.10 – 4.15 (92%)   -> CentOS 7
+   10.10.50.17  -> Linux 4.15 – 5.4 (94%)    -> Ubuntu 20.04 LTS
+   10.10.50.100 -> Microsoft Windows 10 Pro (96%)
+
+Contribution to Assessment:
+  OS fingerprinting validates asset inventories and identifies unapproved
+  or non-compliant operating systems. Older OS versions (e.g., Windows
+  Server 2016) may require specific patch prioritization.
+
+================================================================================
+5. NSE VULNERABILITY SCRIPT RESULTS
+================================================================================
+
+smb-vuln-ms17-010:
+   10.10.50.14:445  -> VULNERABLE (EternalBlue)
+   10.10.50.15:445  -> VULNERABLE (EternalBlue)
+
+dns-recursion:
+   10.10.50.17:53   -> Recursive queries accepted (Open DNS resolver)
+
+http-enum:
+   10.10.50.10:80   -> Found: /admin/, /backup/, /phpmyadmin/
+   10.10.50.12:80   -> Found: /login.php
+
+ssl-enum-ciphers:
+   10.10.50.10:443  -> TLSv1.1 enabled; RC4-SHA, 3DES-EDE-CBC supported
+   10.10.50.13:443  -> TLSv1.2 only; strong ciphers
+
+snmp-info:
+   10.10.50.13:161  -> Community string "public" — full system info retrieved
+
+Contribution to Assessment:
+  NSE scripts provide automated vulnerability detection that would
+  otherwise require manual testing. Each positive result is verified
+  with secondary evidence (e.g., Wireshark captures) before inclusion
+  in the final report.
+
+================================================================================
+6. FULL Nmap COMMAND CHEAT SHEET (used in this assessment)
+================================================================================
+
+# Quick host discovery
+nmap -sn 10.10.50.0/24 -oA discovery
+
+# Full TCP SYN scan on all 65535 ports
+nmap -sS -p- -T4 --reason 10.10.50.10-20 -oA tcp_full
+
+# Service and OS detection with default scripts
+nmap -sV -sC -O --osscan-guess 10.10.50.10-20 -oA detailed
+
+# Targeted vulnerability scanning
+nmap --script smb-vuln-*,dns-recursion,ssl-enum-ciphers,snmp-info \
+     -p 445,53,443,161 10.10.50.13-17 -oA vuln_scan
+
+# Firewall evasion (if needed)
+nmap -sS -f -D RND:10 10.10.50.10

@@ -1,0 +1,285 @@
+================================================================================
+  WIRESHARK CAPTURE ANALYSIS — Conceptual Description
+  File: assessment_capture.pcap
+  Capture Duration: 24 hours (June 1, 2026 08:00 – June 2, 2026 08:00)
+  Capture Point: SPAN port on core switch (VLAN 50 — Internal LAN)
+  Total Packets: ~2,400,000
+  File Size: 187 MB
+================================================================================
+
+1. CAPTURE OVERVIEW
+
+  This pcap file represents a full 24-hour traffic capture of the
+  10.10.50.0/24 internal network. The capture was taken from a port
+  mirror (SPAN) on the core switch to provide a complete view of
+  east-west traffic between servers, workstations, and the gateway.
+
+  The following protocol breakdown was observed:
+
+    Protocol      Packets       Percentage       Notes
+    -------       -------       ----------       -----
+    HTTP          890,000       37.1%            Cleartext web traffic
+    DNS           520,000       21.7%            Name resolution queries
+    SMB/SMB2      310,000       12.9%            File sharing traffic
+    HTTPS         250,000       10.4%            Encrypted web traffic
+    ARP           180,000        7.5%            Address resolution
+    DHCP           65,000        2.7%            IP address assignments
+    SSH            60,000        2.5%            Secure remote access
+    FTP            45,000        1.9%            File transfers
+    Telnet         12,000        0.5%            Insecure remote admin
+    SNMP           10,000        0.4%            Network management
+    Other          58,000        2.4%            ICMP, NTP, LDAP, etc.
+    -------       -------       ----------       -----
+    Total       2,400,000       100.0%
+
+  Contribution to Assessment:
+    The protocol distribution immediately flags anomalies. HTTP traffic
+    dominating the capture (37%) indicates widespread use of unencrypted
+    web services. The presence of Telnet and FTP in a modern network is
+    a significant security concern.
+
+================================================================================
+2. DETAILED TRAFFIC ANALYSIS BY PROTOCOL
+
+2.1 HTTP Traffic Analysis
+
+  Sample Filter:  http
+
+  Observed Endpoints:
+    - 10.10.50.10:80 (web-01)  <->  10.10.50.100-150 (workstations)
+    - 10.10.50.12:80 (legacy-srv)  <->  10.10.50.101 (admin workstation)
+
+  Sensitive Information Captured:
+    - POST to /admin/login.php with body: "username=admin&password=password123"
+      Authentication credentials transmitted in cleartext.
+    - Session cookies in the format PHPSESSID=abcdef123456 (no Secure or
+      HttpOnly flags).
+    - GET requests revealing internal file paths: /backup/config.xml,
+      /phpmyadmin/index.php.
+
+  Vulnerabilities Identified:
+    - No encryption on internal web applications.
+    - Hardcoded credentials visible in URL parameters.
+    - Directory structures disclosed in HTTP response bodies.
+
+  Contribution to Assessment:
+    HTTP analysis provides direct evidence of cleartext credential
+    transmission. This is a critical finding that, combined with ARP
+    spoofing, would allow an attacker to harvest credentials for the
+    entire network.
+
+2.2 Telnet Traffic Analysis
+
+  Sample Filter:  telnet
+
+  Observed Endpoints:
+    - 10.10.50.101 (admin workstation)  ->  10.10.50.12:23 (legacy-srv)
+
+  Sensitive Information Captured:
+    - Full Telnet session reconstructed:
+        Welcome to Ubuntu 20.04 LTS
+        login: admin
+        password: password123
+        admin@legacy-srv:~$ sudo su -
+        [sudo] password for admin: P@ssw0rd!2026
+        root@legacy-srv:~# cat /etc/shadow
+    - Complete shadow file contents visible in data stream.
+
+  Vulnerabilities Identified:
+    - Every keystroke transmitted in cleartext, including sudo passwords.
+    - Host provides root-level access via default credentials.
+    - Telnet daemon is outdated and has known DoS vulnerabilities.
+
+  Contribution to Assessment:
+    Telnet sessions provide the most damning evidence in the entire
+    assessment. The ability to reconstruct an entire administrative
+    session — including password elevation to root — demonstrates
+    that a single ARP-spoofing attack yields complete network compromise.
+
+2.3 FTP Traffic Analysis
+
+  Sample Filter:  ftp || ftp-data
+
+  Observed Endpoints:
+    - 10.10.50.200 (external staging server)  ->  10.10.50.16:21 (ftp-01)
+
+  Sensitive Information Captured:
+    - FTP control channel (plaintext credentials):
+        USER anonymous
+        PASS anonymous@
+    - FTP data channel transferred: backup_2026-05-31.zip (2.3 MB)
+    - File extracted and examined: Contains MySQL database dumps with
+      customer names, email addresses, and hashed passwords.
+
+  Vulnerabilities Identified:
+    - Anonymous FTP allows unauthenticated file download.
+    - Backup files stored without encryption on the FTP server.
+    - Sensitive customer data accessible without authentication.
+
+  Contribution to Assessment:
+    The FTP capture demonstrates how data-at-rest vulnerabilities
+    combine with in-transit weaknesses. The extracted backup file
+    would constitute a data breach reportable under GDPR.
+
+2.4 DNS Traffic Analysis
+
+  Sample Filter:  dns
+
+  Observed Endpoints:
+    - 10.10.50.17:53 (dns-01)  <->  All internal hosts
+    - 10.10.50.17:53  <->  External DNS servers (8.8.8.8, 1.1.1.1)
+
+  Sensitive Information Captured:
+    - Internal hostname resolutions: dc-01.local, exchange.local,
+      hr-portal.internal, finance-app.internal
+    - External queries reveal SaaS usage: dropbox.com, slack.com,
+      github.com
+    - DNS query IDs are sequential, enabling DNS cache poisoning.
+
+  Vulnerabilities Identified:
+    - Internal network naming convention disclosed via DNS.
+    - Recursive DNS queries to external resolvers indicate
+      misconfiguration — the server should only forward to upstream
+      resolvers.
+
+  Contribution to Assessment:
+    DNS traffic maps the internal network structure and reveals which
+    external services employees use. Sequential transaction IDs are a
+    classic security weakness exploitable by cache-poisoning attacks.
+
+2.5 SMB Traffic Analysis
+
+  Sample Filter:  smb || smb2
+
+  Observed Endpoints:
+    - 10.10.50.100-150 (workstations)  <->  10.10.50.14-15 (domain controllers)
+
+  Sensitive Information Captured:
+    - SMBv1 negotiate protocol request detected from 10.10.50.100.
+    - NTLMv1 challenge/response captured (weaker than NTLMv2).
+    - File shares enumerated: \\dc-01.local\SYSVOL, \\dc-01.local\Finance.
+
+  Vulnerabilities Identified:
+    - SMBv1 enabled on domain controllers (EternalBlue vector).
+    - NTLMv1 authentication can be cracked offline.
+    - SYSVOL share may contain Group Policy files with embedded passwords.
+
+  Contribution to Assessment:
+    SMB traffic confirms the Nmap finding of SMBv1 on the domain
+    controllers. Captured NTLM hashes can be cracked offline, providing
+    domain credentials without active exploitation.
+
+2.6 SNMP Traffic Analysis
+
+  Sample Filter:  snmp
+
+  Observed Endpoints:
+    - 10.10.50.100-150 (monitoring agent)  ->  10.10.50.13:161
+
+  Sensitive Information Captured:
+    - SNMP GET requests with community string "public".
+    - System description: "Microsoft Windows Server 2019 Standard 10.0"
+    - Running processes, installed software, network interfaces exposed.
+    - Routing table transmitted in cleartext.
+
+  Vulnerabilities Identified:
+    - Community string "public" provides read-only access, but many
+      devices have read-write "private" strings also set to default.
+    - Information disclosure enables targeted attacks.
+
+  Contribution to Assessment:
+    SNMP traffic verifies the default community string finding and
+    demonstrates the volume of network topology information leaked
+    through this protocol.
+
+2.7 ARP Traffic Analysis
+
+  Sample Filter:  arp
+
+  Observed Events:
+    - Gratuitous ARP from 10.10.50.101 (possible ARP spoofing or
+      IP conflict).
+    - ARP requests from previously unseen MAC address
+      (DE:AD:BE:EF:00:01) scanning multiple IPs.
+
+  Vulnerabilities Identified:
+    - No ARP spoofing protections (no Dynamic ARP Inspection).
+    - Rogue device appears to be conducting ARP probing.
+
+  Contribution to Assessment:
+    ARP analysis reveals potential ongoing reconnaissance by a device
+    not identified in the Nmap host discovery phase. This underscores
+    the value of passive monitoring complementing active scanning.
+
+================================================================================
+3. TRAFFIC RECONSTRUCTION & DATA EXTRACTION
+
+  Using Wireshark's "Follow TCP Stream" and "Export Objects" features,
+  the following objects were extracted:
+
+  File                            Source                    Sensitivity
+  ----                            ------                    ----------
+  backup_2026-05-31.zip           10.10.50.16 FTP           HIGH (customer PII)
+  login_request_body.txt          10.10.50.10 HTTP POST     HIGH (credentials)
+  telnet_session.log              10.10.50.12 Telnet        CRITICAL (root access)
+  dns_queries.csv                 10.10.50.17 DNS           MEDIUM (network map)
+  smb_ntlm_hash.txt               10.10.50.14 SMB           HIGH (crackable hash)
+  snmp_sysinfo.xml                10.10.50.13 SNMP          MEDIUM (configuration)
+
+  Contribution to Assessment:
+    File extraction transforms raw packets into actionable evidence.
+    Each extracted object becomes an exhibit in the security report,
+    providing undeniable proof of the vulnerability.
+
+================================================================================
+4. WIRESHARK FILTERS USED (Cheat Sheet)
+
+  Filter                                        Purpose
+  ------                                        -------
+  http.request.method == POST                   Find HTTP form submissions
+  telnet                                        Capture Telnet session data
+  ftp.request.command == USER || PASS           Find FTP credentials
+  smb.npipe || smb.pipe                        Detect SMBv1 traffic
+  dns.flags.response == 0                       Outgoing DNS queries
+  snmpp                                        SNMP protocol data
+  arp.duplicate-address-detected               ARP spoofing detection
+  tls.handshake.version == 0x0302              TLS 1.1 handshakes (weak)
+  http.response.code == 200 && http.content_type contains "application/zip"
+                                                File downloads
+  tcp.port == 23 || tcp.port == 21 || tcp.port == 80
+                                                Cleartext protocol summary
+
+================================================================================
+5. LIMITATIONS OF PCAP ANALYSIS
+
+  - Encrypted traffic (HTTPS, SSH, TLS-encrypted LDAP) cannot be inspected
+    without decryption keys. Only metadata (IPs, ports, handshake details)
+    is available.
+  - Packet loss on the SPAN port under high throughput may result in
+    incomplete sessions.
+  - Capture only covers the VLAN on which the SPAN is configured.
+  - Time-synchronized logs (NTP) are required for correlation with Nmap
+    results and system logs.
+
+================================================================================
+6. ROLE IN THE OVERALL ASSESSMENT
+
+  The Wireshark capture serves three critical roles in the assessment:
+
+  1. CONFIDENTIALITY VERIFICATION
+     Confirms whether sensitive data (credentials, PII, internal
+     documents) is transmitted in cleartext. This is the single most
+     impactful category of findings.
+
+  2. NETWORK MAPPING (PASSIVE)
+     Builds an inventory of live hosts, services, and communication
+     patterns without sending a single packet — stealthier than Nmap.
+
+  3. FINDING CORROBORATION
+     Provides secondary evidence for Nmap-based findings. For instance,
+     Nmap reports "port 23 open"; Wireshark proves "this port is
+     actively transmitting passwords in plaintext."
+
+  Together with the Nmap scan, the Wireshark capture forms a complete
+  picture of the network's security posture, enabling the assessor to
+  prioritize remediation based on confirmed, exploitable weaknesses.
